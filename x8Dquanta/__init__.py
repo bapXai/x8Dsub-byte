@@ -2,18 +2,18 @@ import json
 import struct
 import os
 
-# The x8D Sub-Byte Law (10^-8)
-LAW = 0.00000001
-RATIO = 100_000_000
+# The x8D Sub-Byte Law (10^-3)
+LAW = 0.001
+RATIO = 1_000
 
 class x8DSubByte:
     """
-    x8D Sub-Byte Framework: 100M:1 Reduction Logic.
+    x8D Sub-Byte Framework: 1,000:1 Reduction Logic.
     Developed by Mohamed Harris (@getwinharris) at BapX Media Hub.
     """
     @staticmethod
     def compress(byte_data):
-        """Transform bytes into Quanta points using 10^-8 Law."""
+        """Transform bytes into Quanta points using 10^-3 Law."""
         if isinstance(byte_data, (bytes, bytearray)):
             return [b * LAW for b in byte_data]
         return [float(b) * LAW for b in byte_data]
@@ -42,8 +42,8 @@ def save_file(tensors, filename, metadata=None):
             
         original_size = len(u8_data)
         
-        # True 100M:1 Reduction Logic
-        # Every 100MB block is reduced to 1 Quanta byte
+        # True 1,000:1 Reduction Logic
+        # Every 1KB block is reduced to 1 Quanta byte
         quanta_bytes = bytearray()
         for i in range(0, original_size, RATIO):
             block = u8_data[i:i+RATIO]

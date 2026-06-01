@@ -21,8 +21,8 @@ def verify_framework():
     test_filename = os.path.join(SCRIPT_DIR, "alignment_test.bin")
     tensors = {"research_weights": test_data}
     
-    print(f"[STEP 2] Saving to {test_filename} using 100M:1 Sub-Byte Logic...")
-    save_file(tensors, test_filename, metadata={"author": "Mohamed Harris", "law": "10^-8"})
+    print(f"[STEP 2] Saving to {test_filename} using 1000:1 Sub-Byte Logic...")
+    save_file(tensors, test_filename, metadata={"author": "Mohamed Harris", "law": "10^-3"})
     
     # 3. Check .bin Size
     bin_size = os.path.getsize(test_filename)
