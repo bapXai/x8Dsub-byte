@@ -31,7 +31,9 @@ classifiers = [
 ]
 keywords = ["x8dsub-byte", "sub-byte", "compression", "AI", "BapX"]
 requires-python = ">=3.8"
-dependencies = []
+dependencies = [
+    "huggingface-hub>=0.16.0",
+]
 
 [project.urls]
 Homepage = "https://bapx.in"

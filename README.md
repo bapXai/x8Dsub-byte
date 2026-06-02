@@ -4,7 +4,7 @@
 Developed by Mohamed Harris (@getwinharris) founder Bapx Media Hub, bpaXai (@bapxhediahub), India - specialists in digital transformation and AI innovation.
 * Core Architecture & The System-Level Speed OptimizationThe x8D ecosystem rejects traditional probabilistic file compression and legacy 1995 floating-point frameworks. Instead, it handles all computing parameters as deterministic vector thresholds mapped cleanly across a unified, multi-bit scale. Because 16-bit, 32-bit, and 128-bit configurations are built sequentially on top of foundational 8-bit inputs, the sub-byte scaling law maps flawlessly across every layer of the system stack.
 
-*   **The Operational Speed Sweet Spot (`0.001` Law)**: For production environments on virtual private servers (VPS) and commodity hardware, **`0.001` is the optimal value**. It compresses data assets down to a dense 1,000:1 Deep Latent Storage footprint while bypassing CPU instruction cycle overhead.
+*   **The Operational Speed Sweet Spot (`0.001` Law)**: For production environments on virtual private servers (VPS) and commodity hardware, **`0.001` is the optimal scaling unit**. It maps each 8x8 block elementwise into sub-byte coordinates, preserving direct byte semantics while enabling compact container storage.
 *   **Direct-State Execution (No Decompression Loops)**: The system entirely eliminates the slow, resource-heavy process of unzipping files. The compressed state *is* the running state. When an agent, execution kernel, or container queries the drive, the inverse math (`/ 0.001`) operates as a live coordinate pointer map—retrieving the exact data address natively on demand without unpacking the surrounding block into RAM.
 ### Universal Application Profiles: Beyond Model InferenceWhile optimized for low-overhead multi-modal model execution (like `bytenet.cpp`), x8Dsub-byte acts as a comprehensive, lightweight infrastructure engine:
 1.  **Persistent Agent Cognitive Banks**: Continuous autonomous agents normally fill up gigabytes of disk and RAM with long-term text logs, HTML crawls, and context records. x8Dsub-byte shrinks these runtime histories by up to 99.9% directly at the binary layer, ensuring persistent agents scale indefinitely on basic hardware without memory degradation.2.  **Compressed Runtime Bundling (Python, Libraries, & Drivers)**: Instead of maintaining massive multi-gigabyte environment images, entire runtimes (e.g., Python interpreters) and their pre-installed package trees can be bundled, compressed, and mounted natively. The system executes the underlying environment instructions directly out of the sub-byte image.3.  **Self-Contained Sandbox Containers**: You can ship fully secure, isolated application sandboxes complete with their required system dependencies, custom configurations, and tools. The entire bundle remains tightly packed at a fractional bit density on disk, isolating code execution while consuming a fraction of standard container resources.
@@ -34,9 +34,9 @@ The x8D format is a native implementation designed for zero byte collision and h
 
 **The Storage Strategy**: The file contains raw **Sub-Byte Quanta** stage bytes. This ensures that every bit of the data block is pure information without "byte pollution" from character-based headers or metadata. Our implementation uses `U8` dtype for the quanta data to maintain absolute coordinate precision without the **Float Trap**.
 
-**True 1,000:1 Reduction**: Every 1,000 bytes (u8 input) is reduced to a single **1-byte Quanta coordinate** on disk. This is calculated using the precision-safe **`0.001` Law**:
-- `Quanta = input_byte * 0.001`
-- `Stored_Byte = Quanta / 0.001`
+**8x8 Block Elementwise Scaling**: Each input block is treated as an 8x8 matrix. Every element is conceptually scaled by the `0.001` Law separately, preserving direct bytes as sub-byte coordinates.
+- `Quanta[i] = input_byte[i] * 0.001`
+- Stored bytes remain direct per-element coordinates in an 8x8 block.
 
 ---
 
@@ -67,6 +67,56 @@ Run the verification:
 ```bash
 python3 verify_framework_alignment.py
 ```
+
+---
+
+### Local GGUF Conversion (no download)
+The repository now supports direct on-the-fly conversion of a local model directory or file into an x8D sub-byte `.gguf` container.
+
+```bash
+pip install -e .
+python hf_gguf_transform.py /path/to/local/model --local --output my_model.gguf
+```
+
+Example:
+
+```bash
+python hf_gguf_transform.py /home/user/models/tiny-random-bert --local --output tiny-bert.gguf
+```
+
+This mode does not download anything from Hugging Face; it only reads the existing local files and packs them into the compressed sub-byte container.
+
+### OpenAI-compatible Chat Endpoint
+A new chat server is available that exposes an OpenAI-compatible endpoint on port `666` and provides a simple ChatGPT-style browser UI.
+
+Run the server:
+
+```bash
+python openai_chat_server.py
+```
+
+Then open:
+
+```bash
+http://localhost:666/
+```
+
+The UI posts chat requests to `/v1/chat/completions` and returns responses in OpenAI-compatible JSON format.
+
+### Hugging Face GGUF Conversion
+The repository also includes a helper to download a Hugging Face model and convert it into a sub-byte `.gguf` container using the x8D transformation pipeline.
+
+```bash
+python hf_gguf_transform.py <repo_id> --output my_model.gguf
+```
+
+Example:
+
+```bash
+python hf_gguf_transform.py hf-internal-testing/tiny-random-bert --output tiny-bert.gguf
+```
+
+This script downloads the model snapshot, packs the source files through the x8D `0.001` sub-byte reduction, and writes a `.gguf` container with metadata.
 
 ---
 

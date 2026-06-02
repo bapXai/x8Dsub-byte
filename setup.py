@@ -32,6 +32,7 @@ setup(
     install_requires=[
         "torch>=1.7.0",
         "numpy>=1.19.0",
+        "huggingface-hub>=0.16.0",
     ],
     python_requires=">=3.8",
     license="Apache-2.0",

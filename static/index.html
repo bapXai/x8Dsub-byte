@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>x8D Chat</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0b1220;
+            color: #e5e7eb;
+        }
+        .app {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        h1 {
+            margin-bottom: 8px;
+            font-size: 2rem;
+        }
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+        .chat-window {
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 18px;
+            background: #111827;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            padding: 14px 18px;
+            border-radius: 16px;
+            max-width: 80%;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .message.user { background: #1d4ed8; align-self: flex-end; }
+        .message.assistant { background: #1f2937; align-self: flex-start; }
+        .footer {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 96px;
+            resize: vertical;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 14px 16px;
+            background: #111827;
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            background: #2563eb;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .status { margin-top: 10px; color: #94a3b8; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1>x8D Chat</h1>
+        <div class="subtitle">OpenAI-compatible chat endpoint on port <strong>666</strong>. Use the endpoint at <code>/v1/chat/completions</code>.</div>
+
+        <div class="chat-window" id="chatWindow"></div>
+
+        <div class="footer">
+            <textarea id="prompt" placeholder="Ask x8D a question..."></textarea>
+            <button id="sendButton">Send</button>
+        </div>
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        const chatWindow = document.getElementById('chatWindow');
+        const promptInput = document.getElementById('prompt');
+        const sendButton = document.getElementById('sendButton');
+        const status = document.getElementById('status');
+        let messages = [{ role: 'system', content: 'You are x8D Chat, a lightweight OpenAI-compatible assistant.' }];
+
+        function addMessage(role, text) {
+            const el = document.createElement('div');
+            el.className = `message ${role}`;
+            el.textContent = text;
+            chatWindow.appendChild(el);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const userText = promptInput.value.trim();
+            if (!userText) return;
+            messages.push({ role: 'user', content: userText });
+            addMessage('user', userText);
+            promptInput.value = '';
+            sendButton.disabled = true;
+            status.textContent = 'Thinking...';
+
+            try {
+                const response = await fetch('/v1/chat/completions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: 'x8d-sub-byte-chat', messages }),
+                });
+                const data = await response.json();
+                const assistantText = data.choices?.[0]?.message?.content || 'No response available.';
+                messages.push({ role: 'assistant', content: assistantText });
+                addMessage('assistant', assistantText);
+                status.textContent = 'Response received.';
+            } catch (err) {
+                status.textContent = 'Chat request failed.';
+                addMessage('assistant', 'Error: ' + err.message);
+            } finally {
+                sendButton.disabled = false;
+            }
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        promptInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        addMessage('assistant', 'Welcome to x8D Chat. Type a message to get started.');
+    </script>
+</body>
+</html>
